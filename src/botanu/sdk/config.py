@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 _BOTANU_HOST_SUFFIXES = (".botanu.ai",)
-_BOTANU_DEV_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "0.0.0.0"})
+_BOTANU_DEV_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "0.0.0.0"})  # noqa: S104
 _SENSITIVE_HEADER_NAMES = frozenset({"authorization", "x-api-key", "botanu-api-key"})
 
 
@@ -127,7 +127,7 @@ class BotanuConfig:
     propagation_mode: str = "lean"
 
     # Content capture for eval — 0.0 disables entirely (default, privacy-safe).
-    # Set to 1.0 for sandbox/shadow, 0.10–0.20 for production. Customers must also
+    # Set to 1.0 for sandbox/shadow, 0.10-0.20 for production. Customers must also
     # call set_input_content() / set_output_content() on their trackers; this rate
     # gates whether those calls actually write to span attributes. PII scrubbing
     # happens downstream (collector regex + evaluator Presidio NER), not here.
@@ -214,9 +214,8 @@ class BotanuConfig:
             if botanu_endpoint:
                 self.otlp_endpoint = botanu_endpoint
             else:
-                env_endpoint = (
-                    os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
-                    or os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+                env_endpoint = os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT") or os.getenv(
+                    "OTEL_EXPORTER_OTLP_ENDPOINT"
                 )
                 if env_endpoint:
                     self.otlp_endpoint = env_endpoint

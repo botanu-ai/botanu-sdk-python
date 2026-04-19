@@ -681,6 +681,7 @@ class TestBrownfieldDetection:
     def _reset_bootstrap(self):
         """Reset bootstrap state for a clean enable() call."""
         from botanu.sdk import bootstrap
+
         self._orig_init = bootstrap._initialized
         self._orig_cfg = bootstrap._current_config
         bootstrap._initialized = False
@@ -688,17 +689,17 @@ class TestBrownfieldDetection:
 
     def _restore_bootstrap(self):
         from botanu.sdk import bootstrap
+
         bootstrap._initialized = self._orig_init
         bootstrap._current_config = self._orig_cfg
 
     def test_existing_sdk_provider_always_on(self):
         """When an AlwaysOn SDKTracerProvider exists, botanu migrates its processors."""
-        from opentelemetry import trace
+        from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import SimpleSpanProcessor
         from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
         from opentelemetry.sdk.trace.sampling import ALWAYS_ON
-        from opentelemetry.sdk.resources import Resource
 
         self._reset_bootstrap()
         try:
@@ -712,6 +713,7 @@ class TestBrownfieldDetection:
 
             with mock.patch("opentelemetry.trace.get_tracer_provider", return_value=existing_provider):
                 from botanu.sdk import bootstrap
+
                 result = bootstrap.enable(
                     service_name="test-svc",
                     otlp_endpoint="http://localhost:4318",
@@ -728,12 +730,11 @@ class TestBrownfieldDetection:
 
     def test_existing_sdk_provider_ratio_sampling(self):
         """When a ratio-sampling provider exists, botanu wraps processors in SampledSpanProcessor."""
-        from opentelemetry import trace
+        from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import SimpleSpanProcessor
         from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
         from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
-        from opentelemetry.sdk.resources import Resource
 
         self._reset_bootstrap()
         try:
@@ -747,6 +748,7 @@ class TestBrownfieldDetection:
 
             with mock.patch("opentelemetry.trace.get_tracer_provider", return_value=existing_provider):
                 from botanu.sdk import bootstrap
+
                 result = bootstrap.enable(
                     service_name="test-svc",
                     otlp_endpoint="http://localhost:4318",
@@ -770,6 +772,7 @@ class TestBrownfieldDetection:
 
             with mock.patch("opentelemetry.trace.get_tracer_provider", return_value=proxy):
                 from botanu.sdk import bootstrap
+
                 result = bootstrap.enable(
                     service_name="test-svc",
                     otlp_endpoint="http://localhost:4318",
@@ -787,12 +790,14 @@ class TestBrownfieldDetection:
             # Simulate ddtrace — a provider that is NOT an SDKTracerProvider
             class FakeTracerProvider:
                 """Mimics ddtrace's TracerProvider (extends API, not SDK)."""
+
                 pass
 
             fake = FakeTracerProvider()
 
             with mock.patch("opentelemetry.trace.get_tracer_provider", return_value=fake):
                 from botanu.sdk import bootstrap
+
                 result = bootstrap.enable(
                     service_name="test-svc",
                     otlp_endpoint="http://localhost:4318",
@@ -819,6 +824,7 @@ class TestBrownfieldDetection:
     def test_sampled_span_processor_deterministic(self):
         """SampledSpanProcessor produces deterministic results for the same trace_id."""
         from unittest.mock import MagicMock
+
         from botanu.processors.sampled import SampledSpanProcessor
 
         inner = MagicMock()
@@ -841,6 +847,7 @@ class TestBrownfieldDetection:
     def test_sampled_span_processor_ratio_bounds(self):
         """SampledSpanProcessor respects ratio=0.0 (drop all) and ratio=1.0 (keep all)."""
         from unittest.mock import MagicMock
+
         from botanu.processors.sampled import SampledSpanProcessor
 
         inner_zero = MagicMock()
@@ -862,6 +869,7 @@ class TestBrownfieldDetection:
         """_extract_sampler_ratio returns 1.0 for AlwaysOn sampler."""
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.sampling import ALWAYS_ON
+
         from botanu.sdk.bootstrap import _extract_sampler_ratio
 
         provider = TracerProvider(sampler=ALWAYS_ON)
@@ -871,6 +879,7 @@ class TestBrownfieldDetection:
         """_extract_sampler_ratio returns correct ratio for TraceIdRatioBased."""
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.sampling import TraceIdRatioBased
+
         from botanu.sdk.bootstrap import _extract_sampler_ratio
 
         provider = TracerProvider(sampler=TraceIdRatioBased(0.25))
@@ -881,6 +890,7 @@ class TestBrownfieldDetection:
         """_extract_sampler_ratio extracts ratio from ParentBased wrapping ratio sampler."""
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.sampling import ParentBased, TraceIdRatioBased
+
         from botanu.sdk.bootstrap import _extract_sampler_ratio
 
         provider = TracerProvider(sampler=ParentBased(TraceIdRatioBased(0.05)))

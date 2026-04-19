@@ -202,8 +202,8 @@ class DBTracker:
         """
         if not self.span or not text:
             return self
-        from botanu.sdk.bootstrap import get_config
         from botanu.sampling.content_sampler import should_capture_content
+        from botanu.sdk.bootstrap import get_config
 
         cfg = get_config()
         rate = cfg.content_capture_rate if cfg else 0.0

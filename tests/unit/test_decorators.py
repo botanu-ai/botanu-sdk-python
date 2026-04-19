@@ -281,6 +281,7 @@ class TestBotanuWorkflowDecorator:
     def test_event_id_required(self):
         """Should raise ValueError if event_id is missing."""
         with pytest.raises(ValueError, match="event_id is required"):
+
             @botanu_workflow("Test", event_id="", customer_id="cust-1")
             def my_fn():
                 pass
@@ -288,6 +289,7 @@ class TestBotanuWorkflowDecorator:
     def test_customer_id_required(self):
         """Should raise ValueError if customer_id is missing."""
         with pytest.raises(ValueError, match="customer_id is required"):
+
             @botanu_workflow("Test", event_id="evt-1", customer_id="")
             def my_fn():
                 pass
@@ -321,9 +323,7 @@ class TestBotanuWorkflowContentCapture:
 
     def test_captures_input_and_output_when_enabled(self, memory_exporter, monkeypatch):
         # Force the capture gate on — bypass the random sampler for determinism.
-        monkeypatch.setattr(
-            "botanu.sdk.decorators._should_capture_content", lambda: True
-        )
+        monkeypatch.setattr("botanu.sdk.decorators._should_capture_content", lambda: True)
 
         @botanu_workflow("Triage", event_id="ticket-2", customer_id="acme")
         def handle(ticket_id: str, priority: int = 1) -> dict:
@@ -344,9 +344,7 @@ class TestBotanuWorkflowContentCapture:
         assert "ticket-2" in attrs["botanu.eval.output_content"]
 
     def test_capture_truncates_large_output(self, memory_exporter, monkeypatch):
-        monkeypatch.setattr(
-            "botanu.sdk.decorators._should_capture_content", lambda: True
-        )
+        monkeypatch.setattr("botanu.sdk.decorators._should_capture_content", lambda: True)
 
         @botanu_workflow("Bulk", event_id="evt-3", customer_id="acme")
         def handle() -> str:
@@ -359,9 +357,7 @@ class TestBotanuWorkflowContentCapture:
         assert len(captured) <= 4096 + len('""')  # 4096 content chars + JSON quotes
 
     def test_capture_survives_unserializable_args(self, memory_exporter, monkeypatch):
-        monkeypatch.setattr(
-            "botanu.sdk.decorators._should_capture_content", lambda: True
-        )
+        monkeypatch.setattr("botanu.sdk.decorators._should_capture_content", lambda: True)
 
         class Opaque:
             def __repr__(self) -> str:
@@ -380,9 +376,7 @@ class TestBotanuWorkflowContentCapture:
 
     def test_input_captured_even_if_function_raises(self, memory_exporter, monkeypatch):
         """Input is captured BEFORE the call; output is not captured on exception."""
-        monkeypatch.setattr(
-            "botanu.sdk.decorators._should_capture_content", lambda: True
-        )
+        monkeypatch.setattr("botanu.sdk.decorators._should_capture_content", lambda: True)
 
         @botanu_workflow("Fails", event_id="evt-5", customer_id="acme")
         def handle(x: int) -> int:

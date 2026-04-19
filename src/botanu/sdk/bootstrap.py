@@ -121,8 +121,7 @@ def enable(
             # child would run as "initialized" with zero spans ever exported.
             # Reset state and re-initialize in the child.
             logger.info(
-                "Botanu SDK: detected fork (parent pid=%s, current pid=%s). "
-                "Re-initializing in worker process.",
+                "Botanu SDK: detected fork (parent pid=%s, current pid=%s). Re-initializing in worker process.",
                 _initialized_pid,
                 current_pid,
             )
@@ -216,6 +215,7 @@ def enable(
             resource = Resource.create(resource_attrs)
 
             from opentelemetry.trace import ProxyTracerProvider
+
             from botanu.processors import ResourceEnricher, SampledSpanProcessor
 
             lean_mode = cfg.propagation_mode == "lean"
@@ -264,9 +264,7 @@ def enable(
                         type(getattr(existing, "sampler", None) or getattr(existing, "_sampler", None)).__name__,
                     )
                     provider_sampler = (
-                        getattr(existing, "sampler", None)
-                        or getattr(existing, "_sampler", None)
-                        or ALWAYS_ON
+                        getattr(existing, "sampler", None) or getattr(existing, "_sampler", None) or ALWAYS_ON
                     )
                     provider = TracerProvider(
                         resource=existing.resource,
@@ -281,9 +279,7 @@ def enable(
                     )
                     for proc in existing_procs:
                         if original_ratio < 1.0:
-                            provider.add_span_processor(
-                                SampledSpanProcessor(proc, original_ratio)
-                            )
+                            provider.add_span_processor(SampledSpanProcessor(proc, original_ratio))
                         else:
                             provider.add_span_processor(proc)
 
@@ -350,9 +346,9 @@ def enable(
             # Set up LoggerProvider for outcome event emission
             try:
                 from opentelemetry._logs import set_logger_provider
+                from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
                 from opentelemetry.sdk._logs import LoggerProvider as _LoggerProvider
                 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
-                from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
 
                 logs_endpoint = cfg.otlp_endpoint
                 if logs_endpoint and not logs_endpoint.endswith("/v1/logs"):

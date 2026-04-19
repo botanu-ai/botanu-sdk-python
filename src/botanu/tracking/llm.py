@@ -33,9 +33,7 @@ from opentelemetry.trace import Span, SpanKind, Status, StatusCode
 
 # Context variable for automatic retry detection (set by tenacity integration).
 # Default 0 means "not set by retry callback"; 1+ means the attempt number.
-_retry_attempt: contextvars.ContextVar[int] = contextvars.ContextVar(
-    "botanu_retry_attempt", default=0
-)
+_retry_attempt: contextvars.ContextVar[int] = contextvars.ContextVar("botanu_retry_attempt", default=0)
 
 # =========================================================================
 # OTel GenAI Semantic Convention Attribute Names
@@ -337,8 +335,8 @@ class LLMTracker:
         """
         if not self.span or not text:
             return self
-        from botanu.sdk.bootstrap import get_config
         from botanu.sampling.content_sampler import should_capture_content
+        from botanu.sdk.bootstrap import get_config
 
         cfg = get_config()
         rate = cfg.content_capture_rate if cfg else 0.0
@@ -355,8 +353,8 @@ class LLMTracker:
         """
         if not self.span or not text:
             return self
-        from botanu.sdk.bootstrap import get_config
         from botanu.sampling.content_sampler import should_capture_content
+        from botanu.sdk.bootstrap import get_config
 
         cfg = get_config()
         rate = cfg.content_capture_rate if cfg else 0.0

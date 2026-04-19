@@ -13,13 +13,12 @@ It creates a "run span" that:
 
 from __future__ import annotations
 
-import contextlib
 import functools
 import hashlib
 import inspect
 import json
 from collections.abc import Mapping
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Generator, Optional, TypeVar, Union
 
@@ -62,8 +61,8 @@ def _should_capture_content() -> bool:
     """Single decision per workflow invocation — applied to both input + output
     so we never land a half-captured pair."""
     try:
-        from botanu.sdk.bootstrap import get_config
         from botanu.sampling.content_sampler import should_capture_content
+        from botanu.sdk.bootstrap import get_config
 
         cfg = get_config()
         rate = cfg.content_capture_rate if cfg else 0.0
@@ -84,9 +83,7 @@ def _serialize_for_capture(obj: Any) -> str:
     return text[:_CAPTURE_MAX_CHARS]
 
 
-def _build_input_payload(
-    func: Callable[..., Any], args: tuple, kwargs: dict
-) -> dict[str, Any]:
+def _build_input_payload(func: Callable[..., Any], args: tuple, kwargs: dict) -> dict[str, Any]:
     """Bind call args to parameter names. Falls back to positional if signature
     binding fails (unusual — reflective calls, C-extension wrappers)."""
     try:
@@ -467,11 +464,7 @@ def run_botanu(
             yield run_ctx
 
             span_attrs = getattr(span, "attributes", None)
-            existing_outcome = (
-                span_attrs.get("botanu.outcome.status")
-                if isinstance(span_attrs, Mapping)
-                else None
-            )
+            existing_outcome = span_attrs.get("botanu.outcome.status") if isinstance(span_attrs, Mapping) else None
 
             if existing_outcome is None and auto_outcome_on_success:
                 run_ctx.complete(RunStatus.SUCCESS)
@@ -484,7 +477,10 @@ def run_botanu(
             span.record_exception(exc)
             run_ctx.complete(RunStatus.FAILURE, error_class=exc.__class__.__name__)
             _emit_run_completed(
-                span, run_ctx, RunStatus.FAILURE, error_class=exc.__class__.__name__,
+                span,
+                run_ctx,
+                RunStatus.FAILURE,
+                error_class=exc.__class__.__name__,
             )
             raise
         finally:

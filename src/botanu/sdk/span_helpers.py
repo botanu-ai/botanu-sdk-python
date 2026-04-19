@@ -17,7 +17,12 @@ from opentelemetry import trace
 logger = logging.getLogger(__name__)
 
 VALID_OUTCOME_STATUSES = {
-    "success", "partial", "failed", "timeout", "canceled", "abandoned",
+    "success",
+    "partial",
+    "failed",
+    "timeout",
+    "canceled",
+    "abandoned",
 }
 
 _DEPRECATION_MSG = (
@@ -65,8 +70,7 @@ def emit_outcome(
     """
     if status not in VALID_OUTCOME_STATUSES:
         raise ValueError(
-            f"Invalid outcome status '{status}'. "
-            f"Must be one of: {', '.join(sorted(VALID_OUTCOME_STATUSES))}"
+            f"Invalid outcome status '{status}'. Must be one of: {', '.join(sorted(VALID_OUTCOME_STATUSES))}"
         )
 
     warnings.warn(_DEPRECATION_MSG, DeprecationWarning, stacklevel=2)
@@ -160,19 +164,21 @@ def set_business_context(
 #     set_correlation(stripe_charge_id="ch_1NAbcd", zendesk_ticket_id="T-123")
 #     set_correlation(sfdc_opportunity_id="0065g00000abcdef")
 
-_SUPPORTED_SOR_PREFIXES = frozenset({
-    "zendesk",
-    "stripe",
-    "salesforce",
-    "sfdc",
-    "jira",
-    "servicenow",
-    "hubspot",
-    "intercom",
-    "freshdesk",
-    "zoho",
-    "front",
-})
+_SUPPORTED_SOR_PREFIXES = frozenset(
+    {
+        "zendesk",
+        "stripe",
+        "salesforce",
+        "sfdc",
+        "jira",
+        "servicenow",
+        "hubspot",
+        "intercom",
+        "freshdesk",
+        "zoho",
+        "front",
+    }
+)
 
 
 def set_correlation(**correlations: Optional[str]) -> None:
@@ -209,8 +215,7 @@ def set_correlation(**correlations: Optional[str]) -> None:
         prefix = key.split("_", 1)[0]
         if prefix not in _SUPPORTED_SOR_PREFIXES:
             logger.info(
-                "set_correlation: unfamiliar SoR prefix %r; stamping "
-                "botanu.correlation.%s anyway",
+                "set_correlation: unfamiliar SoR prefix %r; stamping botanu.correlation.%s anyway",
                 prefix,
                 key,
             )

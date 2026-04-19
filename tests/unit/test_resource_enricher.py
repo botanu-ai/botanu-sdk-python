@@ -70,9 +70,7 @@ class TestCloudProviderInference:
 
 class TestBytesTransferredInference:
     def test_http_request_and_response_summed(self):
-        assert _infer_bytes_transferred(
-            {"http.request.body.size": 100, "http.response.body.size": 250}
-        ) == 350
+        assert _infer_bytes_transferred({"http.request.body.size": 100, "http.response.body.size": 250}) == 350
 
     def test_http_request_only(self):
         assert _infer_bytes_transferred({"http.request.body.size": 100}) == 100
@@ -185,9 +183,7 @@ class TestTrackerExplicitAPI:
         from botanu.tracking.data import MessagingTracker
 
         span = MagicMock()
-        tracker = MessagingTracker(
-            system="sqs", operation="send", destination="q", span=span
-        )
+        tracker = MessagingTracker(system="sqs", operation="send", destination="q", span=span)
         tracker.set_bytes_transferred(sent=42)
         span.set_attribute.assert_called_with("botanu.bytes_transferred", 42)
 

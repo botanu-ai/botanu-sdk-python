@@ -121,11 +121,7 @@ class ResourceEnricher(SpanProcessor):
 
 
 def _is_llm_span(attrs: Mapping[str, object]) -> bool:
-    return (
-        "gen_ai.request.model" in attrs
-        or "gen_ai.system" in attrs
-        or "llm.request.model" in attrs
-    )
+    return "gen_ai.request.model" in attrs or "gen_ai.system" in attrs or "llm.request.model" in attrs
 
 
 def _infer_cloud_provider(attrs: Mapping[str, object]) -> Optional[str]:

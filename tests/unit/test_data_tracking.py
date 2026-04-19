@@ -500,9 +500,7 @@ class TestRetrievalContentCapture:
                 operation=DBOperation.SELECT,
                 database="kb",
             ) as tracker:
-                tracker.set_retrieval_content(
-                    "Document snippet: botanu measures cost per outcome..."
-                )
+                tracker.set_retrieval_content("Document snippet: botanu measures cost per outcome...")
 
         attrs = dict(memory_exporter.get_finished_spans()[0].attributes)
         assert attrs["botanu.eval.retrieval_content"].startswith("Document snippet:")
