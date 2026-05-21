@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "deny": [
+      "Bash(git checkout main)",
+      "Bash(git checkout uat)",
+      "Bash(git push origin main:*)",
+      "Bash(git push origin uat:*)",
+      "Bash(git merge main:*)",
+      "Bash(git merge uat:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git push --force:*)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}
